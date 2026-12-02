@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер часу</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Додаткові стилі для ідеального вміщення таблиці */
+        .compact-table td {
+            padding: 0.35rem 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen overflow-hidden flex flex-col md:flex-row m-0 p-0">
+
+    <!-- Ліва частина: Вікторина -->
+    <div class="flex-1 flex flex-col justify-center items-center p-6 overflow-y-auto relative">
+        <div id="quiz-container" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 w-full max-w-md text-center">
+            <!-- Нумерація питань -->
+            <div id="question-counter" class="text-sm font-semibold text-slate-400 mb-1 uppercase tracking-wide">Питання 1 / 10</div>
+            <h2 class="text-xl font-semibold mb-5 text-slate-700" id="question-title">Яку годину показує годинник?</h2>
+            
+            <!-- Годинник та частина доби -->
+            <div class="mb-6 flex flex-row items-center justify-center gap-8">
+                <div id="clock-container"></div>
+                <div id="part-badge" class="flex flex-col items-center justify-center px-6 py-3 rounded-xl min-w-[110px]">
+                    <!-- Тут з'являтиметься картинка і текст через JS -->
+                </div>
+            </div>
+
+            <!-- Етап 1: 24-годинний формат -->
+            <div id="step-1-container" class="mb-4">
+                <div id="options-grid-1" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Етап 2: AM / PM (з'являється після правильної відповіді) -->
+            <div id="step-2-container" class="hidden mt-6 pt-5 border-t border-slate-100">
+                <!-- Оновлене правило -->
+                <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-xl text-blue-900 text-sm mb-4 text-left shadow-sm">
+                    <div class="mb-1.5"><b>ніч</b> або <b>ранок</b> - <b>AM</b></div>
+                    <div><b>день</b> або <b>вечір</b> - <b>PM</b></div>
+                </div>
+                
+                <p class="text-sm font-medium text-slate-700 mb-3">обери цей час у форматі am/pm</p>
+                <div id="options-grid-2" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Кнопка наступного питання -->
+            <button id="next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full py-3 bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-700 transition">
+                Наступне питання
+            </button>
+        </div>
+    </div>
+
+    <!-- Права частина: Довідкова таблиця на 24 години -->
+    <div class="w-full md:w-[480px] bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden">
+        <div class="flex-1 overflow-y-auto p-2 text-[0.8rem] lg:text-xs">
+            <table class="w-full border-collapse compact-table">
+                <tbody>
+                    <!-- НІЧ (4 години) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700 w-2/3">00:00 північ</td>
+                        <td class="bg-gray-100 text-center rounded-tr-lg" rowspan="4">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">🌙</span>
+                                <span class="font-bold text-gray-700">ніч</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">01:00 перша ночі</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">02:00 друга ночі</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">03:00 третя ночі</td></tr>
+
+                    <!-- РАНОК (8 годин) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700">04:00 четверта ранку</td>
+                        <td class="bg-green-100 text-center" rowspan="8">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">🌅</span>
+                                <span class="font-bold text-green-800">ранок</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">05:00 п'ята ранку</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">06:00 шоста ранку</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">07:00 сьома ранку</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">08:00 восьма ранку</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">09:00 дев'ята ранку</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">10:00 десята ранку</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">11:00 одинадцята ранку</td></tr>
+
+                    <!-- ДЕНЬ (5 годин) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700">12:00 дванадцята дня</td>
+                        <td class="bg-orange-100 text-center" rowspan="5">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">☀️</span>
+                                <span class="font-bold text-orange-800">день</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">13:00 перша дня</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">14:00 друга дня</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">15:00 третя дня</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">16:00 четверта дня</td></tr>
+
+                    <!-- ВЕЧІР (7 годин) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700">17:00 п'ята вечора</td>
+                        <td class="bg-purple-100 text-center rounded-br-lg" rowspan="7">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">🌇</span>
+                                <span class="font-bold text-purple-800">вечір</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">18:00 шоста вечора</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">19:00 сьома вечора</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">20:00 восьма вечора</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">21:00 дев'ята вечора</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">22:00 десята вечора</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">23:00 одинадцята вечора</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { hour: 8, minute: 0, part: 'ранок' },
+            { hour: 14, minute: 0, part: 'день' },
+            { hour: 20, minute: 0, part: 'вечір' },
+            { hour: 3, minute: 0, part: 'ніч' },
+            { hour: 10, minute: 0, part: 'ранок' },
+            { hour: 16, minute: 0, part: 'день' },
+            { hour: 23, minute: 0, part: 'вечір' },
+            { hour: 6, minute: 0, part: 'ранок' },
+            { hour: 13, minute: 0, part: 'день' },
+            { hour: 2, minute: 0, part: 'ніч' }
+        ];
+
+        const partStyles = {
+            'ранок': { icon: '🌅', style: 'bg-green-100 text-green-800 border border-green-200' },
+            'день': { icon: '☀️', style: 'bg-orange-100 text-orange-800 border border-orange-200' },
+            'вечір': { icon: '🌇', style: 'bg-purple-100 text-purple-800 border border-purple-200' },
+            'ніч': { icon: '🌙', style: 'bg-gray-100 text-gray-800 border border-gray-200' }
+        };
+
+        let currentIndex = 0;
+
+        function renderClockSvg(hour, minute) {
+            let svg = '<svg width="140" height="140" viewBox="0 0 160 160" class="mx-auto">';
+            svg += '<circle cx="80" cy="80" r="72" fill="white" stroke="#cbd5e1" stroke-width="5"/>';
+            svg += '<circle cx="80" cy="80" r="4" fill="#334155"/>';
+
+            for (let i = 1; i <= 12; i++) {
+                let angle = (i * 30 - 90) * (Math.PI / 180);
+                let x = 80 + 54 * Math.cos(angle);
+                let y = 80 + 54 * Math.sin(angle);
+                svg += '<text x="' + x + '" y="' + (y + 5) + '" font-size="16" font-family="sans-serif" font-weight="bold" fill="#475569" text-anchor="middle">' + i + '</text>';
+            }
+
+            let hourAngle = ((hour % 12) * 30 + minute * 0.5 - 90) * (Math.PI / 180);
+            let hx = 80 + 36 * Math.cos(hourAngle);
+            let hy = 80 + 36 * Math.sin(hourAngle);
+            svg += '<line x1="80" y1="80" x2="' + hx + '" y2="' + hy + '" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>';
+
+            let minAngle = (minute * 6 - 90) * (Math.PI / 180);
+            let mx = 80 + 48 * Math.cos(minAngle);
+            let my = 80 + 48 * Math.sin(minAngle);
+            svg += '<line x1="80" y1="80" x2="' + mx + '" y2="' + my + '" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>';
+
+            svg += '</svg>';
+            return svg;
+        }
+
+        function format24(h, m) {
+            return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+        }
+
+        function formatAmPm(h) {
+            if (h === 0) return '12am';
+            if (h < 12) return h + 'am';
+            if (h === 12) return '12pm';
+            return (h - 12) + 'pm';
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= questions.length) {
+                document.getElementById('quiz-container').innerHTML = `
+                    <h2 class="text-2xl font-bold text-slate-700 mb-2">Чудова робота!</h2>
+                    <p class="text-slate-500">Ви успішно виконали всі завдання.</p>
+                `;
+                return;
+            }
+
+            // Оновлення нумерації питань
+            document.getElementById('question-counter').innerText = 'Питання ' + (currentIndex + 1) + ' / ' + questions.length;
+
+            const q = questions[currentIndex];
+            document.getElementById('clock-container').innerHTML = renderClockSvg(q.hour, q.minute);
+            
+            const badge = document.getElementById('part-badge');
+            badge.className = 'flex flex-col items-center justify-center px-6 py-3 rounded-xl min-w-[110px] shadow-sm ' + partStyles[q.part].style;
+            badge.innerHTML = '<span class="text-3xl mb-1">' + partStyles[q.part].icon + '</span><span class="font-bold text-sm tracking-wide">' + q.part.toUpperCase() + '</span>';
+
+            document.getElementById('step-2-container').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('step-1-container').classList.remove('hidden');
+
+            const correct24 = format24(q.hour, q.minute);
+            let options1 = [correct24];
+            while (options1.length < 4) {
+                let randomHour = Math.floor(Math.random() * 24);
+                if (randomHour === 0) continue; 
+                let opt = format24(randomHour, 0);
+                if (!options1.includes(opt)) {
+                    options1.push(opt);
+                }
+            }
+            options1.sort(() => Math.random() - 0.5);
+
+            const grid1 = document.getElementById('options-grid-1');
+            grid1.innerHTML = '';
+            options1.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'py-3 px-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-lg font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm';
+                btn.innerText = opt;
+                btn.onclick = () => checkStep1(opt, correct24, btn);
+                grid1.appendChild(btn);
+            });
+        }
+
+        function checkStep1(selected, correct, button) {
+            const buttons = document.getElementById('options-grid-1').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                button.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+                showStep2();
+            } else {
+                button.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+                buttons.forEach(b => {
+                    if (b.innerText === correct) {
+                        b.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+                    }
+                });
+                setTimeout(loadQuestion, 1500);
+            }
+        }
+
+        function showStep2() {
+            const q = questions[currentIndex];
+            const correctAmPm = formatAmPm(q.hour);
+            
+            let wrongAmPm = correctAmPm.includes('am') ? correctAmPm.replace('am', 'pm') : correctAmPm.replace('pm', 'am');
+
+            let options2 = [correctAmPm, wrongAmPm];
+            options2.sort(() => Math.random() - 0.5);
+
+            const grid2 = document.getElementById('options-grid-2');
+            grid2.innerHTML = '';
+            options2.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'py-3 px-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-lg font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm';
+                btn.innerText = opt;
+                btn.onclick = () => checkStep2(opt, correctAmPm, btn);
+                grid2.appendChild(btn);
+            });
+
+            document.getElementById('step-2-container').classList.remove('hidden');
+        }
+
+        function checkStep2(selected, correct, button) {
+            const buttons = document.getElementById('options-grid-2').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                button.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+                document.getElementById('next-btn').classList.remove('hidden');
+            } else {
+                button.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+                buttons.forEach(b => {
+                    if (b.innerText === correct) {
+                        b.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+                    }
+                });
+                setTimeout(() => {
+                    buttons.forEach(b => b.disabled = false);
+                    b.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-800');
+                }, 1200);
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
