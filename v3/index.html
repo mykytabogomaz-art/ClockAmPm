@@ -129,16 +129,16 @@
 
     <script>
         const questions = [
-            { hour: 8, minute: 0, part: 'ранок' },
-            { hour: 14, minute: 0, part: 'день' },
-            { hour: 20, minute: 0, part: 'вечір' },
-            { hour: 3, minute: 0, part: 'ніч' },
-            { hour: 10, minute: 0, part: 'ранок' },
-            { hour: 16, minute: 0, part: 'день' },
-            { hour: 23, minute: 0, part: 'вечір' },
-            { hour: 6, minute: 0, part: 'ранок' },
-            { hour: 13, minute: 0, part: 'день' },
-            { hour: 2, minute: 0, part: 'ніч' }
+            { hour: 7, minute: 0, part: 'ранок' },
+            { hour: 15, minute: 0, part: 'день' },
+            { hour: 21, minute: 0, part: 'вечір' },
+            { hour: 1, minute: 0, part: 'ніч' },
+            { hour: 11, minute: 0, part: 'ранок' },
+            { hour: 18, minute: 0, part: 'вечір' },
+            { hour: 12, minute: 0, part: 'день' },
+            { hour: 5, minute: 0, part: 'ранок' },
+            { hour: 22, minute: 0, part: 'вечір' },
+            { hour: 9, minute: 0, part: 'ранок' }
         ];
 
         const partStyles = {
@@ -291,7 +291,7 @@
                 });
                 setTimeout(() => {
                     buttons.forEach(b => b.disabled = false);
-                    b.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-800');
+                    button.classList.remove('bg-rose-100', 'border-rose-400', 'text-rose-800');
                 }, 1200);
             }
         }
